@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#050816">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="icon" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anime Time Table</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- PWA Meta Tags -->
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#050816">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <link rel="icon" sizes="192x192" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    
+    <style>
+        :root {
+            --color-primary: #4fd5ff;
+            --color-primary-hover: #35b3db;
+            --color-primary-active: #1b90b5;
+            --color-background: #050816;
+            --color-surface: rgba(10, 25, 47, 0.85);
+            --color-text: #e6f1ff;
+            --color-text-secondary: #a8b2d1;
+            --color-success: #00f6ff;
+            --color-border: rgba(100, 255, 218, 0.35);
+            --duration-normal: 250ms;
+            --ease-standard: cubic-bezier(0.16, 1, 0.3, 1);
+            --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            --font-mono: 'Space Mono', 'Courier New', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            font-family: var(--font-family);
+            color: var(--color-text);
+            background-color: var(--color-background);
+            scroll-behavior: smooth;
+            font-size: 16px;
+        }
+
+        body {
+            padding: 16px;
+            min-height: 100vh;
+            background-color: #050816;
+            color: var(--color-text);
+            overflow-x: hidden;
+            font-size: 1rem;
+            line-height: 1.6;
+            letter-spacing: 0.3px;
+        }
+
+        /* ANIME BACKGROUND SLIDESHOW */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            z-index: -2;
+            background-image: url('https://agi-prod-file-upload-public-main-use1.s3.amazonaws.com/b1bc0b88-d333-4cfa-a37c-354014db7d0c');
+            filter: brightness(0.35);
+            transition: background-image 1s ease-in-out;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at top, rgba(79, 213, 255, 0.25), transparent 50%),
+                        radial-gradient(circle at bottom, rgba(255, 140, 66, 0.22), transparent 50%),
+                        linear-gradient(135deg, rgba(5, 8, 22, 0.96), rgba(10, 25, 47, 0.95));
+            z-index: -1;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 32px;
+            animation: slideDown 0.6s var(--ease-standard);
+        }
+
+        h1 {
+            font-size: clamp(1.8em, 8vw, 3.2em);
+            color: #ffffff;
+            margin-bottom: 8px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            text-shadow: 0 0 20px rgba(79, 213, 255, 0.8);
+            line-height: 1.2;
+        }
+
+        .subtitle {
+            color: var(--color-text-secondary);
+            font-size: clamp(0.95em, 2.5vw, 1.05em);
+            font-weight: 400;
+            letter-spacing: 0.4px;
+        }
+
+        .main-section {
+            background: var(--color-surface);
+            border-radius: clamp(16px, 3vw, 20px);
+            padding: clamp(20px, 5vw, 40px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8), 0 0 40px rgba(79, 213, 255, 0.1);
+            border: 1px solid rgba(100, 255, 218, 0.3);
+            backdrop-filter: blur(16px);
+            animation: fadeInUp 0.8s var(--ease-standard);
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: clamp(1.3em, 4vw, 1.8em);
+            margin-bottom: clamp(16px, 3vw, 28px);
+            color: #64ffda;
+            display: flex;
+            align-items: center;
+            gap: clamp(8px, 2vw, 12px);
+            text-shadow: 0 0 12px rgba(100, 255, 218, 0.6);
+            font-weight: 700;
+            letter-spacing: 0.2px;
+        }
+
+        .icon {
+            font-size: clamp(1em, 3vw, 1.4em);
+            filter: drop-shadow(0 0 4px rgba(100, 255, 218, 0.4));
+        }
+
+        /* TIMETABLE GRID */
+        .timetable-grid {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(10px, 2vw, 14px);
+        }
+
+        .time-slot {
+            display: flex;
+            gap: clamp(12px, 2vw, 16px);
+            align-items: center;
+            padding: clamp(12px, 3vw, 16px) clamp(14px, 3vw, 18px);
+            background: linear-gradient(135deg, rgba(0, 246, 255, 0.12), rgba(0, 246, 255, 0.04));
+            border-radius: clamp(10px, 2vw, 14px);
+            border: 1px solid rgba(100, 255, 218, 0.3);
+            transition: all var(--duration-normal) var(--ease-standard);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            flex-wrap: wrap;
+        }
+
+        .time-slot:active,
+        .time-slot:hover {
+            border-color: var(--color-primary);
+            box-shadow: 0 12px 28px rgba(79, 213, 255, 0.4), 0 0 20px rgba(79, 213, 255, 0.15);
+            transform: translateX(2px);
+            background: linear-gradient(135deg, rgba(0, 246, 255, 0.18), rgba(0, 246, 255, 0.08));
+        }
+
+        .time-slot input[type="checkbox"] {
+            width: clamp(18px, 4vw, 22px);
+            height: clamp(18px, 4vw, 22px);
+            cursor: pointer;
+            accent-color: #00f6ff;
+            filter: drop-shadow(0 0 5px rgba(0, 246, 255, 0.8));
+            flex-shrink: 0;
+            min-width: 18px;
+        }
+
+        .time-slot.completed {
+            background: linear-gradient(135deg, rgba(0, 246, 255, 0.22), rgba(0, 246, 255, 0.12));
+            border-color: #00f6ff;
+            box-shadow: 0 0 28px rgba(0, 246, 255, 0.8);
+        }
+
+        .time-slot.completed .task-text {
+            text-decoration: line-through;
+            opacity: 0.6;
+            color: var(--color-text-secondary);
+        }
+
+        .task-text {
+            flex: 1;
+            min-width: 100px;
+            font-size: clamp(0.9em, 2.5vw, 1.02em);
+            color: var(--color-text);
+            transition: all var(--duration-normal) var(--ease-standard);
+            word-break: break-word;
+            font-weight: 500;
+        }
+
+        .btn-small {
+            padding: clamp(5px, 1.5vw, 7px) clamp(10px, 2vw, 14px);
+            border: none;
+            border-radius: clamp(6px, 1vw, 8px);
+            cursor: pointer;
+            font-size: clamp(0.75em, 1.5vw, 0.85em);
+            font-weight: 600;
+            transition: all var(--duration-normal) var(--ease-standard);
+            letter-spacing: 0.3px;
+            min-height: 36px;
+            min-width: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-edit {
+            background: rgba(100, 255, 218, 0.25);
+            color: #64ffda;
+            border: 1px solid rgba(100, 255, 218, 0.4);
+        }
+
+        .btn-edit:active,
+        .btn-edit:hover {
+            background: rgba(100, 255, 218, 0.4);
+            box-shadow: 0 4px 12px rgba(100, 255, 218, 0.4);
+        }
+
+        .btn-delete {
+            background: rgba(255, 75, 75, 0.2);
+            color: #ff9999;
+            border: 1px solid rgba(255, 75, 75, 0.4);
+        }
+
+        .btn-delete:active,
+        .btn-delete:hover {
+            background: rgba(255, 75, 75, 0.35);
+            box-shadow: 0 4px 12px rgba(255, 75, 75, 0.4);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: clamp(6px, 1.5vw, 10px);
+            flex-wrap: wrap;
+            min-width: 80px;
+        }
+
+        /* CORNER GOALS WIDGET */
+        .corner-widget {
+            position: fixed;
+            bottom: clamp(16px, 3vw, 30px);
+            right: clamp(16px, 3vw, 30px);
+            width: clamp(280px, 85vw, 360px);
+            max-height: clamp(300px, 70vh, 520px);
+            background: var(--color-surface);
+            border-radius: clamp(16px, 3vw, 20px);
+            padding: clamp(16px, 3vw, 24px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8), 0 0 40px rgba(255, 140, 66, 0.1);
+            border: 1px solid rgba(255, 140, 66, 0.3);
+            backdrop-filter: blur(16px);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(20px);
+        }
+
+        .corner-widget.visible {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+            animation: slideInRight 0.4s var(--ease-standard);
+        }
+
+        .corner-widget.drag-mode {
+            border: 2px solid #ff8c42;
+            box-shadow: 0 0 40px rgba(255, 140, 66, 1), 0 20px 60px rgba(0, 0, 0, 0.9);
+            cursor: grab;
+        }
+
+        .corner-widget.drag-mode:active {
+            cursor: grabbing;
+        }
+
+        .corner-widget.dragging {
+            cursor: grabbing;
+        }
+
+        .corner-widget h3 {
+            font-size: clamp(1.1em, 3vw, 1.35em);
+            margin-bottom: clamp(12px, 2vw, 18px);
+            color: #ff8c42;
+            text-shadow: 0 0 12px rgba(255, 140, 66, 0.6);
+            font-weight: 700;
+            letter-spacing: 0.2px;
+        }
+
+        .goal-input-wrapper {
+            display: flex;
+            gap: clamp(6px, 1.5vw, 10px);
+            margin-bottom: clamp(12px, 2vw, 18px);
+            flex-wrap: wrap;
+        }
+
+        .goal-input-wrapper input {
+            flex: 1;
+            min-width: 100px;
+            padding: clamp(8px, 2vw, 11px) clamp(10px, 2vw, 14px);
+            border: 1px solid rgba(100, 255, 218, 0.35);
+            border-radius: clamp(8px, 1.5vw, 10px);
+            font-size: clamp(0.85em, 2vw, 0.98em);
+            color: var(--color-text);
+            background: rgba(10, 25, 47, 0.9);
+            font-family: var(--font-family);
+            font-weight: 500;
+            transition: all var(--duration-normal) var(--ease-standard);
+            min-height: 36px;
+        }
+
+        .goal-input-wrapper input:focus {
+            outline: none;
+            border-color: #00f6ff;
+            box-shadow: 0 0 0 3px rgba(0, 246, 255, 0.2), inset 0 0 8px rgba(0, 246, 255, 0.1);
+        }
+
+        .goal-input-wrapper input::placeholder {
+            color: rgba(168, 178, 209, 0.6);
+        }
+
+        .btn-add {
+            padding: clamp(8px, 2vw, 11px) clamp(14px, 3vw, 20px);
+            background: linear-gradient(135deg, #ff8c42, #ff6b35);
+            color: white;
+            border: none;
+            border-radius: clamp(8px, 1.5vw, 10px);
+            font-weight: 700;
+            cursor: pointer;
+            transition: all var(--duration-normal) var(--ease-standard);
+            font-size: clamp(0.8em, 2vw, 0.92em);
+            box-shadow: 0 6px 20px rgba(255, 140, 66, 0.5);
+            letter-spacing: 0.3px;
+            font-family: var(--font-family);
+            min-height: 36px;
+            white-space: nowrap;
+        }
+
+        .btn-add:active,
+        .btn-add:hover {
+            background: linear-gradient(135deg, #ffa060, #ff8842);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 28px rgba(255, 140, 66, 0.7);
+        }
+
+        .btn-add:active {
+            transform: translateY(0);
+        }
+
+        .corner-goals-list {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: clamp(8px, 1.5vw, 10px);
+            padding-right: 4px;
+        }
+
+        .corner-goals-list::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .corner-goals-list::-webkit-scrollbar-track {
+            background: rgba(100, 255, 218, 0.08);
+            border-radius: 3px;
+        }
+
+        .corner-goals-list::-webkit-scrollbar-thumb {
+            background: rgba(255, 140, 66, 0.6);
+            border-radius: 3px;
+        }
+
+        .corner-goals-list::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 140, 66, 0.8);
+        }
+
+        .corner-goal-item {
+            display: flex;
+            gap: clamp(8px, 1.5vw, 10px);
+            align-items: center;
+            padding: clamp(8px, 2vw, 11px) clamp(10px, 2vw, 13px);
+            background: linear-gradient(135deg, rgba(255, 140, 66, 0.12), rgba(255, 140, 66, 0.04));
+            border-radius: clamp(8px, 1.5vw, 10px);
+            border: 1px solid rgba(255, 140, 66, 0.28);
+            transition: all var(--duration-normal) var(--ease-standard);
+            flex-wrap: wrap;
+        }
+
+        .corner-goal-item:active,
+        .corner-goal-item:hover {
+            border-color: #ff8c42;
+            background: linear-gradient(135deg, rgba(255, 140, 66, 0.18), rgba(255, 140, 66, 0.08));
+            box-shadow: 0 6px 16px rgba(255, 140, 66, 0.3);
+        }
+
+        .corner-goal-item input[type="checkbox"] {
+            width: clamp(16px, 3vw, 18px);
+            height: clamp(16px, 3vw, 18px);
+            cursor: pointer;
+            accent-color: #ffb347;
+            flex-shrink: 0;
+            min-width: 16px;
+        }
+
+        .corner-goal-text {
+            flex: 1;
+            min-width: 60px;
+            font-size: clamp(0.85em, 2vw, 0.94em);
+            color: var(--color-text);
+            word-break: break-word;
+            font-weight: 500;
+        }
+
+        .corner-goal-item.completed .corner-goal-text {
+            text-decoration: line-through;
+            opacity: 0.55;
+            color: var(--color-text-secondary);
+        }
+
+        .corner-btn-edit {
+            padding: clamp(3px, 1vw, 4px) clamp(7px, 1.5vw, 9px);
+            background: rgba(100, 255, 218, 0.2);
+            color: #64ffda;
+            border: 1px solid rgba(100, 255, 218, 0.3);
+            border-radius: clamp(4px, 1vw, 6px);
+            cursor: pointer;
+            font-size: clamp(0.65em, 1.5vw, 0.78em);
+            transition: all var(--duration-normal) var(--ease-standard);
+            font-weight: 600;
+            font-family: var(--font-family);
+            min-height: 28px;
+            min-width: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .corner-btn-edit:active,
+        .corner-btn-edit:hover {
+            background: rgba(100, 255, 218, 0.35);
+            box-shadow: 0 2px 8px rgba(100, 255, 218, 0.3);
+        }
+
+        .corner-btn-delete {
+            padding: clamp(3px, 1vw, 4px) clamp(7px, 1.5vw, 9px);
+            background: rgba(255, 75, 75, 0.2);
+            color: #ff9999;
+            border: 1px solid rgba(255, 75, 75, 0.3);
+            border-radius: clamp(4px, 1vw, 6px);
+            cursor: pointer;
+            font-size: clamp(0.65em, 1.5vw, 0.78em);
+            transition: all var(--duration-normal) var(--ease-standard);
+            font-weight: 600;
+            font-family: var(--font-family);
+            min-height: 28px;
+            min-width: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .corner-btn-delete:active,
+        .corner-btn-delete:hover {
+            background: rgba(255, 75, 75, 0.35);
+            box-shadow: 0 2px 8px rgba(255, 75, 75, 0.3);
+        }
+
+        /* RASENGAN ANIMATION */
+        .rasengan {
+            position: fixed;
+            width: clamp(120px, 30vw, 200px);
+            height: clamp(120px, 30vw, 200px);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1000;
+            animation: rasenganSpin 0.8s ease-out forwards;
+        }
+
+        .rasengan::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, rgba(79, 213, 255, 0.8), rgba(0, 246, 255, 0.3));
+            box-shadow: 
+                inset 0 0 60px rgba(0, 246, 255, 0.8),
+                0 0 60px rgba(79, 213, 255, 0.9),
+                0 0 100px rgba(0, 246, 255, 0.6);
+            animation: chakraPulse 0.8s ease-out forwards;
+        }
+
+        .rasengan::after {
+            content: "";
+            position: absolute;
+            inset: -20px;
+            border: 3px solid rgba(79, 213, 255, 0.6);
+            border-radius: 50%;
+            animation: spiralRotate 0.8s linear forwards;
+            box-shadow: 0 0 40px rgba(0, 246, 255, 0.9);
+        }
+
+        @keyframes rasenganSpin {
+            0% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(0);
+            }
+            50% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(1.5);
+            }
+        }
+
+        @keyframes chakraPulse {
+            0% {
+                box-shadow: 
+                    inset 0 0 20px rgba(0, 246, 255, 0.8),
+                    0 0 30px rgba(79, 213, 255, 0.9);
+            }
+            100% {
+                box-shadow: 
+                    inset 0 0 60px rgba(0, 246, 255, 0.2),
+                    0 0 120px rgba(79, 213, 255, 0.3);
+            }
+        }
+
+        @keyframes spiralRotate {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .lightning {
+            position: fixed;
+            width: 4px;
+            background: linear-gradient(to right, #00f6ff, #64ffda, transparent);
+            z-index: 999;
+            animation: lightningStrike 0.3s ease-out forwards;
+            box-shadow: 0 0 10px rgba(0, 246, 255, 0.9);
+        }
+
+        @keyframes lightningStrike {
+            0% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+            }
+        }
+
+        /* ANIMATIONS */
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .toggle-hint {
+            position: fixed;
+            top: clamp(12px, 2vw, 20px);
+            right: clamp(12px, 2vw, 20px);
+            background: linear-gradient(135deg, rgba(79, 213, 255, 0.9), rgba(0, 246, 255, 0.85));
+            color: white;
+            padding: clamp(10px, 2vw, 13px) clamp(14px, 3vw, 22px);
+            border-radius: clamp(8px, 1.5vw, 10px);
+            font-size: clamp(0.8em, 1.5vw, 0.94em);
+            font-weight: 600;
+            z-index: 101;
+            letter-spacing: 0.3px;
+            box-shadow: 0 6px 20px rgba(79, 213, 255, 0.5);
+        }
+
+        .save-indicator {
+            position: fixed;
+            bottom: clamp(12px, 2vw, 20px);
+            left: clamp(12px, 2vw, 20px);
+            background: rgba(0, 246, 255, 0.9);
+            color: #050816;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.85em;
+            font-weight: 600;
+            z-index: 101;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+
+        .save-indicator.show {
+            opacity: 1;
+        }
+
+        /* RESPONSIVE BREAKPOINTS */
+        @media (max-width: 480px) {
+            body {
+                padding: 12px;
+            }
+
+            header {
+                margin-bottom: 24px;
+            }
+
+            .main-section {
+                margin-bottom: 30px;
+            }
+
+            .time-slot {
+                min-height: 50px;
+            }
+
+            .toggle-hint {
+                font-size: 0.75em;
+                padding: 8px 12px;
+            }
+        }
+
+        @media (min-width: 481px) and (max-width: 768px) {
+            body {
+                padding: 14px;
+            }
+
+            .toggle-hint {
+                font-size: 0.85em;
+            }
+        }
+
+        @media (min-width: 769px) and (max-width: 1024px) {
+            body {
+                padding: 18px;
+            }
+        }
+
+        @media (min-width: 1025px) {
+            body {
+                padding: 20px;
+            }
+        }
+
+        /* Landscape orientation adjustments */
+        @media (max-height: 500px) {
+            .corner-widget {
+                max-height: 60vh;
+            }
+
+            .main-section {
+                margin-bottom: 20px;
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: clamp(16px, 3vw, 24px);
+            color: var(--color-text-secondary);
+            font-size: clamp(0.85em, 2vw, 0.98em);
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div class="toggle-hint">🎯 O: Goals | G: Drag</div>
+    <div class="save-indicator" id="saveIndicator">💾 Data Saved!</div>
+
+    <div class="container">
+        <header>
+            <h1>⏰ Time Table</h1>
+            <p class="subtitle">✨ Professional schedule & goal management</p>
+        </header>
+
+        <div class="main-section">
+            <h2 class="section-title"><span class="icon">⏰</span>My Schedule</h2>
+            <div class="timetable-grid" id="timetableContainer">
+                <!-- Time slots will be rendered here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Corner Goals Widget -->
+    <div class="corner-widget" id="cornerWidget">
+        <h3>🎯 Goals</h3>
+        <div class="goal-input-wrapper">
+            <input 
+                type="text" 
+                id="goalInputCorner" 
+                placeholder="Add a goal..."
+                autocomplete="off"
+            >
+            <button class="btn-add" onclick="addGoalFromCorner()">Add</button>
+        </div>
+        <div class="corner-goals-list" id="cornerGoalsList">
+            <div class="empty-state">No goals yet!</div>
+        </div>
+    </div>
+
+    <script>
+        // Data Storage with localStorage
+        let goals = [];
+        let timeSlots = [];
+
+        // Drag mode state
+        let isDragModeEnabled = false;
+        let isDragging = false;
+        let dragOffset = { x: 0, y: 0 };
+        let widgetPosition = { x: null, y: null };
+
+        // Widget visibility state
+        let isWidgetVisible = false;
+
+        // Background images
+        const backgrounds = [
+            'https://agi-prod-file-upload-public-main-use1.s3.amazonaws.com/b1bc0b88-d333-4cfa-a37c-354014db7d0c',
+            'https://agi-prod-file-upload-public-main-use1.s3.amazonaws.com/91cf91ba-2d02-465d-98d8-46d5356cc239',
+            'https://agi-prod-file-upload-public-main-use1.s3.amazonaws.com/047fd306-41e0-425d-8e6c-346c99fd82c0',
+            'https://agi-prod-file-upload-public-main-use1.s3.amazonaws.com/9edee062-4ef5-45d6-840d-49c382435751',
+            'https://agi-prod-file-upload-public-main-use1.s3.amazonaws.com/9ebe2025-6d10-440d-bbf9-dc05254cd35a'
+        ];
+
+        let currentBgIndex = 0;
+
+        // Save to localStorage
+        function saveData() {
+            try {
+                localStorage.setItem('timeTableSchedule', JSON.stringify(timeSlots));
+                localStorage.setItem('timeTableGoals', JSON.stringify(goals));
+                showSaveIndicator();
+            } catch (error) {
+                console.error('Error saving data:', error);
+            }
+        }
+
+        // Load from localStorage
+        function loadData() {
+            try {
+                const savedSchedule = localStorage.getItem('timeTableSchedule');
+                const savedGoals = localStorage.getItem('timeTableGoals');
+
+                if (savedSchedule) {
+                    timeSlots = JSON.parse(savedSchedule);
+                }
+
+                if (savedGoals) {
+                    goals = JSON.parse(savedGoals);
+                }
+            } catch (error) {
+                console.error('Error loading data:', error);
+                initializeTimeSlots();
+            }
+        }
+
+        // Show save indicator
+        function showSaveIndicator() {
+            const indicator = document.getElementById('saveIndicator');
+            indicator.classList.add('show');
+            setTimeout(() => {
+                indicator.classList.remove('show');
+            }, 1500);
+        }
+
+        // Initialize the app
+        function init() {
+            loadData();
+            
+            // Only initialize with defaults if no saved data exists
+            if (timeSlots.length === 0) {
+                initializeTimeSlots();
+            }
+
+            renderTimeSlots();
+            renderCornerGoals();
+            startBackgroundSlideshow();
+            setupEventListeners();
+            setupDragFunctionality();
+            setupWidgetToggle();
+        }
+
+        // Initialize default time slots
+        function initializeTimeSlots() {
+            const defaultSlots = [
+                { task: 'Morning Routine', completed: false },
+                { task: 'Breakfast', completed: false },
+                { task: 'Study Session 1', completed: false },
+                { task: 'Break Time', completed: false },
+                { task: 'Study Session 2', completed: false },
+                { task: 'Lunch Break', completed: false },
+                { task: 'Study Session 3', completed: false },
+                { task: 'Exercise', completed: false },
+                { task: 'Hobby Time', completed: false },
+                { task: 'Dinner', completed: false },
+                { task: 'Relax & Review', completed: false },
+                { task: 'Night Routine', completed: false },
+                { task: 'Sleep', completed: false }
+            ];
+
+            timeSlots = defaultSlots.map((slot, index) => ({
+                id: Date.now() + index,
+                ...slot
+            }));
+            
+            saveData();
+        }
+
+        // Render time slots
+        function renderTimeSlots() {
+            const container = document.getElementById('timetableContainer');
+            container.innerHTML = '';
+
+            timeSlots.forEach((slot) => {
+                const slotDiv = document.createElement('div');
+                slotDiv.className = `time-slot ${slot.completed ? 'completed' : ''}`;
+                slotDiv.innerHTML = `
+                    <input 
+                        type="checkbox" 
+                        ${slot.completed ? 'checked' : ''}
+                        onchange="toggleTimeSlot(${slot.id})"
+                    >
+                    <div class="task-text">${escapeHtml(slot.task)}</div>
+                    <div class="btn-group">
+                        <button class="btn-small btn-edit" onclick="editTimeSlot(${slot.id})">Edit</button>
+                        <button class="btn-small btn-delete" onclick="deleteTimeSlot(${slot.id})">Delete</button>
+                    </div>
+                `;
+                container.appendChild(slotDiv);
+            });
+        }
+
+        // Toggle time slot
+        function toggleTimeSlot(id) {
+            const slot = timeSlots.find(s => s.id === id);
+            if (slot) {
+                slot.completed = !slot.completed;
+                if (slot.completed) {
+                    celebrateCompletion();
+                }
+                renderTimeSlots();
+                saveData();
+            }
+        }
+
+        // Edit time slot
+        function editTimeSlot(id) {
+            const slot = timeSlots.find(s => s.id === id);
+            if (!slot) return;
+
+            const newTask = prompt('Edit task:', slot.task);
+            if (newTask && newTask.trim()) {
+                slot.task = newTask.trim();
+                renderTimeSlots();
+                saveData();
+            }
+        }
+
+        // Delete time slot
+        function deleteTimeSlot(id) {
+            timeSlots = timeSlots.filter(s => s.id !== id);
+            renderTimeSlots();
+            saveData();
+        }
+
+        // Render corner goals
+        function renderCornerGoals() {
+            const container = document.getElementById('cornerGoalsList');
+
+            if (goals.length === 0) {
+                container.innerHTML = '<div class="empty-state">No goals yet!</div>';
+                return;
+            }
+
+            container.innerHTML = '';
+            goals.forEach(goal => {
+                const goalDiv = document.createElement('div');
+                goalDiv.className = `corner-goal-item ${goal.completed ? 'completed' : ''}`;
+                goalDiv.innerHTML = `
+                    <input 
+                        type="checkbox" 
+                        ${goal.completed ? 'checked' : ''}
+                        onchange="toggleGoal(${goal.id})"
+                    >
+                    <div class="corner-goal-text">${escapeHtml(goal.text)}</div>
+                    <button class="corner-btn-edit" onclick="editGoal(${goal.id})">Edit</button>
+                    <button class="corner-btn-delete" onclick="deleteGoal(${goal.id})">Delete</button>
+                `;
+                container.appendChild(goalDiv);
+            });
+        }
+
+        // Add goal from corner
+        function addGoalFromCorner() {
+            const input = document.getElementById('goalInputCorner');
+            const text = input.value.trim();
+
+            if (!text) return;
+
+            goals.push({
+                id: Date.now(),
+                text: text,
+                completed: false
+            });
+
+            input.value = '';
+            input.focus();
+            renderCornerGoals();
+            saveData();
+        }
+
+        // Toggle goal
+        function toggleGoal(id) {
+            const goal = goals.find(g => g.id === id);
+            if (goal) {
+                goal.completed = !goal.completed;
+                if (goal.completed) {
+                    celebrateCompletion();
+                }
+                renderCornerGoals();
+                saveData();
+            }
+        }
+
+        // Edit goal
+        function editGoal(id) {
+            const goal = goals.find(g => g.id === id);
+            if (!goal) return;
+
+            const newText = prompt('Edit goal:', goal.text);
+            if (newText && newText.trim()) {
+                goal.text = newText.trim();
+                renderCornerGoals();
+                saveData();
+            }
+        }
+
+        // Delete goal
+        function deleteGoal(id) {
+            goals = goals.filter(g => g.id !== id);
+            renderCornerGoals();
+            saveData();
+        }
+
+        // Celebrate completion
+        function celebrateCompletion() {
+            createRasengan();
+            createLightning();
+        }
+
+        // Create Rasengan animation
+        function createRasengan() {
+            const rasengan = document.createElement('div');
+            rasengan.className = 'rasengan';
+            document.body.appendChild(rasengan);
+            setTimeout(() => rasengan.remove(), 800);
+        }
+
+        // Create lightning effects
+        function createLightning() {
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => {
+                    const lightning = document.createElement('div');
+                    lightning.className = 'lightning';
+                    const x = window.innerWidth / 2 + (Math.random() - 0.5) * 300;
+                    const y = window.innerHeight / 2 + (Math.random() - 0.5) * 300;
+                    const length = Math.random() * 150 + 100;
+                    const angle = Math.random() * 360;
+
+                    lightning.style.left = x + 'px';
+                    lightning.style.top = y + 'px';
+                    lightning.style.height = length + 'px';
+                    lightning.style.transform = `rotate(${angle}deg)`;
+                    lightning.style.transformOrigin = 'top center';
+
+                    document.body.appendChild(lightning);
+                    setTimeout(() => lightning.remove(), 300);
+                }, i * 100);
+            }
+        }
+
+        // Background slideshow
+        function startBackgroundSlideshow() {
+            setInterval(() => {
+                currentBgIndex = (currentBgIndex + 1) % backgrounds.length;
+                document.body.style.backgroundImage = `url('${backgrounds[currentBgIndex]}')`;
+            }, 8000);
+        }
+
+        // Setup widget toggle with O key
+        function setupWidgetToggle() {
+            document.addEventListener('keydown', (e) => {
+                if (e.key.toLowerCase() === 'o') {
+                    const widget = document.getElementById('cornerWidget');
+                    isWidgetVisible = !isWidgetVisible;
+                    
+                    if (isWidgetVisible) {
+                        widget.classList.add('visible');
+                    } else {
+                        widget.classList.remove('visible');
+                        widget.classList.remove('drag-mode');
+                        isDragModeEnabled = false;
+                    }
+                }
+            });
+        }
+
+        // Setup drag functionality
+        function setupDragFunctionality() {
+            const widget = document.getElementById('cornerWidget');
+
+            // Toggle drag mode with G key
+            document.addEventListener('keydown', (e) => {
+                if (e.key.toLowerCase() === 'g') {
+                    if (!isWidgetVisible) return;
+                    
+                    isDragModeEnabled = !isDragModeEnabled;
+                    
+                    if (isDragModeEnabled) {
+                        widget.classList.add('drag-mode');
+                    } else {
+                        widget.classList.remove('drag-mode');
+                    }
+                }
+            });
+
+            // Mouse down on widget
+            widget.addEventListener('mousedown', (e) => {
+                if (!isDragModeEnabled) return;
+                
+                isDragging = true;
+                widget.classList.add('dragging');
+                
+                const rect = widget.getBoundingClientRect();
+                dragOffset.x = e.clientX - rect.left;
+                dragOffset.y = e.clientY - rect.top;
+            });
+
+            // Mouse move
+            document.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
+
+                const x = e.clientX - dragOffset.x;
+                const y = e.clientY - dragOffset.y;
+
+                widget.style.position = 'fixed';
+                widget.style.left = x + 'px';
+                widget.style.top = y + 'px';
+                widget.style.right = 'auto';
+                widget.style.bottom = 'auto';
+
+                widgetPosition.x = x;
+                widgetPosition.y = y;
+            });
+
+            // Mouse up
+            document.addEventListener('mouseup', () => {
+                if (isDragging) {
+                    isDragging = false;
+                    widget.classList.remove('dragging');
+                }
+            });
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            document.getElementById('goalInputCorner').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    addGoalFromCorner();
+                }
+            });
+        }
+
+        // Escape HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Initialize app on load
+        window.addEventListener('load', init);
+    </script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch((err) => {
+      console.log("SW registration failed:", err);
+    });
+  });
+}
+</script>
+
+</body>
+</html>
